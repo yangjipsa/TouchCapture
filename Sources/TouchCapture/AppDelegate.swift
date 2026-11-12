@@ -6,7 +6,8 @@ import ServiceManagement
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
-    private var editors: [EditorWindowController] = []
+    /// 편집 창은 하나만 둔다. 새로 캡처하면 이전 창은 닫히고 그 자리에 새 창이 뜬다.
+    private var editor: EditorWindowController?
     private var capturing = false
     private let loginItem = NSMenuItem(title: "로그인 시 자동 실행", action: #selector(toggleLoginItem), keyEquivalent: "")
 
@@ -93,13 +94,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let rep = NSImageRep(contentsOf: fileURL) as? NSBitmapImageRep,
               let cg = rep.cgImage else { return nil }
         // rep.size 는 DPI 를 반영한 포인트 크기(레티나 캡처면 픽셀의 1/2)
-        let editor = EditorWindowController(image: cg, pointSize: rep.size)
-        editor.onClose = { [weak self] e in
-            DispatchQueue.main.async { self?.editors.removeAll { $0 === e } }
+        let new = EditorWindowController(image: cg, pointSize: rep.size)
+        new.onClose = { [weak self] e in
+            DispatchQueue.main.async { if self?.editor === e { self?.editor = nil } }
         }
-        editors.append(editor)
-        editor.show()
-        return editor
+        if let old = editor, let oldWindow = old.window, let window = new.window {
+            // 이전 창 왼쪽 위 위치를 이어받는다(화면 밖으로 나가지 않게 보정)
+            window.setFrameTopLeftPoint(CGPoint(x: oldWindow.frame.minX, y: oldWindow.frame.maxY))
+            window.setFrame(window.constrainFrameRect(window.frame, to: oldWindow.screen), display: false)
+            old.onClose = nil
+            old.close()
+        }
+        editor = new
+        new.show()
+        return new
     }
 
     // MARK: 메뉴 (메뉴바 앱이라 화면에 안 보이지만 ⌘C·⌘S·⌘Z 단축키를 받는다)
