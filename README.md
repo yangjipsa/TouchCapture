@@ -7,6 +7,8 @@ Press **⌘⇧2**, drag a region, mark it up with a pen, and it is already on yo
 
 ![TouchCapture editor](docs/screenshot.png)
 
+*Captured our cats Tahnny and Yeonny and gave them whiskers with the pen tool.*
+
 ## Features
 
 - **One shortcut**: ⌘⇧2 from anywhere (lives in the menu bar, no Dock icon)

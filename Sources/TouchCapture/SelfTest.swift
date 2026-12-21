@@ -55,6 +55,24 @@ enum SelfTest {
     }
 
     /// --demo: 화면 확인용 예시 표시.
+    /// --marks: [{"tool":"pen|highlighter|rect|arrow","color":0~5,"width":0~2,"points":[[x,y],...]}]
+    /// 좌표는 0~1 정규화, 왼쪽 위 원점. README 예시 화면을 다시 만들 때 쓴다.
+    static func addMarks(from url: URL, to editor: EditorWindowController) {
+        struct Mark: Decodable { var tool: String; var color: Int; var width: Int; var points: [[Double]] }
+        guard let data = try? Data(contentsOf: url), let marks = try? JSONDecoder().decode([Mark].self, from: data) else {
+            FileHandle.standardError.write("표시 파일을 읽을 수 없음: \(url.path)\n".data(using: .utf8)!)
+            return
+        }
+        let s = editor.canvas.imageSize
+        let tools: [String: Tool] = ["pen": .pen, "highlighter": .highlighter, "rect": .rect, "arrow": .arrow]
+        for m in marks {
+            let pts = m.points.compactMap { $0.count == 2 ? CGPoint(x: s.width * $0[0], y: s.height * (1 - $0[1])) : nil }
+            let color = EditorWindowController.colors[min(max(m.color, 0), 5)].1
+            let width = EditorWindowController.widths[min(max(m.width, 0), 2)].1
+            editor.canvas.add(Annotation(tool: tools[m.tool] ?? .pen, color: color, width: width, points: pts))
+        }
+    }
+
     static func addDemoMarks(to editor: EditorWindowController) {
         let s = editor.canvas.imageSize
         let red = EditorWindowController.colors[0].1
