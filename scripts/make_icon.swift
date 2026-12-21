@@ -1,38 +1,59 @@
-// TouchCapture 앱 아이콘 생성기. Xcode 없이 CoreGraphics 로 각 크기 PNG → AppIcon.iconset.
+// TouchCapture 앱 아이콘 생성기. Xcode 없이 CoreGraphics 도형만으로 그린다(기호 글꼴·SF Symbols 사용 안 함).
 // 실행: swift scripts/make_icon.swift [출력 iconset 경로]
 // 이후: iconutil -c icns <iconset> -o Resources/AppIcon.icns
-// 디자인: 터치랩스 주황(#F09010) 바탕에 흰 가위 + 빨간 펜 자국.
+// 디자인: 주황 바탕에 흰 캡처 테두리(네 모서리 꺾쇠) + 빨간 펜 자국 + 노란 형광펜 줄.
 import AppKit
 
 let outDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "build/AppIcon.iconset"
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 
+func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> NSColor {
+    NSColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a)
+}
+
 func drawIcon(size: CGFloat) -> NSImage {
     NSImage(size: CGSize(width: size, height: size), flipped: false) { _ in
         let inset = size * 0.1
         let body = CGRect(x: inset, y: inset, width: size - inset * 2, height: size - inset * 2)
-        let path = NSBezierPath(roundedRect: body, xRadius: body.width * 0.22, yRadius: body.width * 0.22)
-        NSGradient(starting: NSColor(srgbRed: 0.98, green: 0.62, blue: 0.13, alpha: 1),
-                   ending: NSColor(srgbRed: 0.90, green: 0.45, blue: 0.02, alpha: 1))!.draw(in: path, angle: -90)
+        let u = body.width
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: body.minX + x * u, y: body.minY + y * u) }
 
-        // 펜 자국(형광펜 느낌의 흰 반투명 곡선)
-        let stroke = NSBezierPath()
-        stroke.move(to: CGPoint(x: body.minX + body.width * 0.18, y: body.minY + body.height * 0.24))
-        stroke.curve(to: CGPoint(x: body.maxX - body.width * 0.18, y: body.minY + body.height * 0.28),
-                     controlPoint1: CGPoint(x: body.midX - body.width * 0.1, y: body.minY + body.height * 0.12),
-                     controlPoint2: CGPoint(x: body.midX + body.width * 0.1, y: body.minY + body.height * 0.40))
-        stroke.lineWidth = body.width * 0.07
-        stroke.lineCapStyle = .round
-        NSColor(srgbRed: 0.96, green: 0.20, blue: 0.20, alpha: 1).setStroke()
-        stroke.stroke()
+        // 바탕
+        let bg = NSBezierPath(roundedRect: body, xRadius: u * 0.22, yRadius: u * 0.22)
+        NSGradient(starting: rgb(250, 160, 40), ending: rgb(232, 112, 8))!.draw(in: bg, angle: -90)
 
-        let cfg = NSImage.SymbolConfiguration(pointSize: body.width * 0.48, weight: .semibold)
-            .applying(.init(paletteColors: [.white]))
-        if let sym = NSImage(systemSymbolName: "scissors", accessibilityDescription: nil)?.withSymbolConfiguration(cfg) {
-            let s = sym.size
-            sym.draw(in: CGRect(x: body.midX - s.width / 2, y: body.midY - s.height / 2 + body.height * 0.08,
-                                width: s.width, height: s.height))
+        // 노란 형광펜 줄(반투명, 납작한 끝)
+        let hl = NSBezierPath()
+        hl.move(to: pt(0.30, 0.56))
+        hl.line(to: pt(0.70, 0.56))
+        hl.lineWidth = u * 0.11
+        hl.lineCapStyle = .butt
+        rgb(255, 236, 60, 0.85).setStroke()
+        hl.stroke()
+
+        // 빨간 펜 자국
+        let pen = NSBezierPath()
+        pen.move(to: pt(0.29, 0.36))
+        pen.curve(to: pt(0.71, 0.40), controlPoint1: pt(0.42, 0.24), controlPoint2: pt(0.56, 0.50))
+        pen.lineWidth = u * 0.065
+        pen.lineCapStyle = .round
+        rgb(225, 30, 40).setStroke()
+        pen.stroke()
+
+        // 흰 캡처 테두리: 네 모서리 꺾쇠
+        let frame = NSBezierPath()
+        let (l, r, b, t) = (0.18 as CGFloat, 0.82 as CGFloat, 0.18 as CGFloat, 0.82 as CGFloat)
+        let arm: CGFloat = 0.17
+        for (cx, cy, dx, dy) in [(l, t, 1.0, -1.0), (r, t, -1.0, -1.0), (r, b, -1.0, 1.0), (l, b, 1.0, 1.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            frame.move(to: pt(cx + dx * arm, cy))
+            frame.line(to: pt(cx, cy))
+            frame.line(to: pt(cx, cy + dy * arm))
         }
+        frame.lineWidth = u * 0.07
+        frame.lineCapStyle = .round
+        frame.lineJoinStyle = .round
+        NSColor.white.setStroke()
+        frame.stroke()
         return true
     }
 }

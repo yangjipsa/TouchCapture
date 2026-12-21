@@ -1,21 +1,90 @@
 # TouchCapture
 
-맥용 캡처 도구. 영역을 캡처하고 펜으로 표시하면 바로 클립보드에 들어갑니다.
+**English** · [한국어](README.ko.md)
 
-## 사용법
-1. `⌘⇧2` 를 누르고 캡처할 영역을 드래그합니다. (스페이스: 창 하나 선택, Esc: 취소)
-2. 편집 창에서 펜·형광펜·사각형·화살표로 표시합니다. 숫자 1~4 로 도구를 바꿀 수 있습니다.
-3. 표시할 때마다 결과가 클립보드에 들어가 있으니 원하는 곳에 `⌘V` 로 붙여넣습니다.
-4. 파일이 필요하면 `⌘S` 로 PNG 저장, 다 쓰면 Esc 로 닫습니다.
+A tiny screenshot tool for macOS, in the spirit of the Windows Snipping Tool.
+Press **⌘⇧2**, drag a region, mark it up with a pen, and it is already on your clipboard — just paste.
 
-메뉴바의 가위 아이콘에서 "로그인 시 자동 실행"을 켤 수 있습니다.
+![TouchCapture editor](docs/screenshot.png)
 
-## 처음 실행할 때
-시스템 설정 → 개인정보 보호 및 보안 → **화면 및 시스템 오디오 녹음**에서 TouchCapture 를 허용해야 합니다. 허용하지 않으면 바탕화면만 찍힙니다.
+## Features
 
-## 빌드
+- **One shortcut**: ⌘⇧2 from anywhere (lives in the menu bar, no Dock icon)
+- **Region or window**: drag a region, or press Space to pick a single window
+- **Mark-up tools**: pen, highlighter, rectangle, arrow — 6 colors, 3 widths
+- **Auto copy**: every stroke updates the clipboard (PNG + TIFF), so ⌘V works right away
+- **One editor window**: a new capture replaces the previous one
+- **Save as PNG** when you need a file
+- **Launch at login** (optional, from the menu bar icon)
+
+Still images only — no screen recording.
+
+## Requirements
+
+- macOS 15 or later
+- To build: Xcode **Command Line Tools** (full Xcode is not needed) — `xcode-select --install`
+
+## Install
+
+```sh
+git clone https://github.com/yangjipsa/TouchCapture.git
+cd TouchCapture
+./scripts/build_app.sh --install     # builds and copies to /Applications
+open /Applications/TouchCapture.app
 ```
-./scripts/build_app.sh            # build/TouchCapture.app
-./scripts/build_app.sh --install  # /Applications 에 설치
+
+### First run: allow screen recording
+
+macOS asks for permission the first time. Open
+**System Settings → Privacy & Security → Screen & System Audio Recording**, turn on **TouchCapture**,
+then quit and reopen it from the menu bar icon. Without this permission only the desktop wallpaper is captured.
+
+### Copying the app to another Mac
+
+You can copy `build/TouchCapture.app` to another Mac (Apple silicon, macOS 15+).
+The app is ad-hoc signed, so if macOS says it is damaged or from an unidentified developer, run once:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/TouchCapture.app
+```
+
+## How to use
+
+1. Press **⌘⇧2** and drag over the area to capture. (Space: pick a window · Esc: cancel)
+2. Draw on it in the editor window.
+3. Paste anywhere with **⌘V** — the marked-up image is already copied.
+4. Press **⌘S** to save a PNG, **Esc** to close.
+
+| Key | Action |
+|---|---|
+| ⌘⇧2 | Capture a region (works from any app) |
+| 1 · 2 · 3 · 4 | Pen · Highlighter · Rectangle · Arrow |
+| ⇧ while drawing | Straight horizontal/vertical line (pen, highlighter) |
+| ⌘Z / ⌘⇧Z | Undo / Redo |
+| ⌘C | Copy again |
+| ⌘S | Save as PNG |
+| Esc / ⌘W | Close the editor |
+
+Menu bar icon (scissors): **Capture region**, **Launch at login**, **Quit**.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Only the wallpaper is captured | Allow Screen Recording (see above) and restart the app |
+| ⌘⇧2 does nothing | Another app may already use ⌘⇧2 — quit it, or use the menu bar icon |
+| "Launch at login" fails | The app must be in `/Applications` |
+
+## Build & test
+
+```sh
+./scripts/build_app.sh                                     # → build/TouchCapture.app
 build/TouchCapture.app/Contents/MacOS/TouchCapture --selftest
 ```
+
+Built with Swift + AppKit as a Swift Package. The global hotkey uses Carbon `RegisterEventHotKey`
+(no Accessibility permission needed); capture uses the system `screencapture -i`.
+
+## License
+
+[MIT](LICENSE)
