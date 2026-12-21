@@ -47,20 +47,11 @@ cd TouchCapture
 open /Applications/TouchCapture.app
 ```
 
-### 처음 실행: 화면 기록 허용
+## 처음 실행: 화면 기록 허용
 
 처음 실행하면 권한을 묻습니다.
 **시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음**에서 **TouchCapture** 를 켜고,
 메뉴바 아이콘에서 종료했다가 다시 실행하세요. 허용하지 않으면 바탕화면만 찍힙니다.
-
-### 다른 맥으로 옮기기
-
-`build/TouchCapture.app` 을 다른 맥(Apple 칩, macOS 15 이상)의 응용 프로그램 폴더로 복사하면 됩니다.
-임시 서명이라 "손상되었다"·"확인되지 않은 개발자" 경고가 뜨면 터미널에서 한 번 실행하세요.
-
-```sh
-xattr -dr com.apple.quarantine /Applications/TouchCapture.app
-```
 
 ## 사용법
 

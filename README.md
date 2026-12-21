@@ -47,20 +47,11 @@ cd TouchCapture
 open /Applications/TouchCapture.app
 ```
 
-### First run: allow screen recording
+## First run: allow screen recording
 
 macOS asks for permission the first time. Open
 **System Settings → Privacy & Security → Screen & System Audio Recording**, turn on **TouchCapture**,
 then quit and reopen it from the menu bar icon. Without this permission only the desktop wallpaper is captured.
-
-### Copying the app to another Mac
-
-You can copy `build/TouchCapture.app` to another Mac (Apple silicon, macOS 15+).
-The app is ad-hoc signed, so if macOS says it is damaged or from an unidentified developer, run once:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/TouchCapture.app
-```
 
 ## How to use
 
