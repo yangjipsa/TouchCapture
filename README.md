@@ -26,6 +26,20 @@ Still images only — no screen recording.
 
 ## Install
 
+### Download (easiest)
+
+1. Download `TouchCapture-x.y.z-macOS-arm64.zip` from [Releases](https://github.com/yangjipsa/TouchCapture/releases/latest) and unzip it.
+2. Move `TouchCapture.app` to your **Applications** folder.
+3. The app is not notarized by Apple, so run this once in Terminal before opening it:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/TouchCapture.app
+```
+
+The download is for Apple silicon Macs (M1 or later). On an Intel Mac, build from source.
+
+### Build from source
+
 ```sh
 git clone https://github.com/yangjipsa/TouchCapture.git
 cd TouchCapture

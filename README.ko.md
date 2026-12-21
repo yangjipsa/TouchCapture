@@ -26,6 +26,20 @@
 
 ## 설치
 
+### 내려받기 (가장 쉬움)
+
+1. [Releases](https://github.com/yangjipsa/TouchCapture/releases/latest)에서 `TouchCapture-x.y.z-macOS-arm64.zip` 을 내려받아 압축을 풉니다.
+2. `TouchCapture.app` 을 **응용 프로그램** 폴더로 옮깁니다.
+3. Apple 공증을 받지 않은 앱이라, 처음 열기 전에 터미널에서 한 번 실행합니다.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/TouchCapture.app
+```
+
+내려받기 파일은 Apple 칩 맥(M1 이상)용입니다. Intel 맥은 소스로 빌드하세요.
+
+### 소스로 빌드
+
 ```sh
 git clone https://github.com/yangjipsa/TouchCapture.git
 cd TouchCapture
