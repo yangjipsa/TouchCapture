@@ -12,3 +12,4 @@
 - 화면 확인: `open -n build/TouchCapture.app --args --edit <png> --demo --no-copy` 로 띄운 뒤 `screencapture -l <창ID>` 로 캡처. (`--snapshot` 은 툴바가 제대로 안 그려져 캔버스 확인용으로만.)
 - 서명: 인증서가 없어 ad-hoc 서명. 요구사항을 `identifier "kr.touchlabs.touchcapture"` 로 고정해 재빌드해도 화면 기록 권한이 유지되게 했다.
 - 전역 단축키는 Carbon `RegisterEventHotKey` (손쉬운 사용 권한 불필요).
+- 원격: `origin` = GitHub 공개 저장소 https://github.com/yangjipsa/TouchCapture (2026-12-21 공개), `nas` = NAS Gitea. 커밋하면 둘 다 push. 공개 저장소라 개인 경로·NAS 주소·키를 넣지 않는다.
